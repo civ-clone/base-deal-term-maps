@@ -1,3 +1,4 @@
+import City from '@civ-clone/core-city/City';
 import Deal from '@civ-clone/core-deal/Deal';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
@@ -88,13 +89,18 @@ describe('MapsTerm', (): void => {
 describe('TerritoryMapTerm', (): void => {
   // `player`'s city holds the tiles of these names.
   const holding = (game: Game, player: Player, ...tiles: string[]): void => {
-      const city = { player: () => player };
+      // A city as far as the registry that lists it by its player is concerned.
+      const city = Object.assign(Object.create(City.prototype), {
+        player: () => player,
+      });
+
+      game.cities.register(city);
 
       tiles.forEach((tile) =>
         game.extension(tileOwners).claim(
           // Anything that can be looked up by, and read as the name it is.
           names.get(tile) as any,
-          city as any
+          city
         )
       );
     },
@@ -142,7 +148,9 @@ describe('TerritoryMapTerm', (): void => {
     const { a, b, game } = setUp(named('hill'), []);
 
     expect(choicesOf(a, b, TerritoryMapTerm, game.rules)).eql([]);
-    expect(game.extension(tileOwners).entries()).eql([]);
+    expect(game.madeExtensions().map(([{ name }]) => name)).not.include(
+      tileOwners.name
+    );
   });
 
   it('is known to a saved game', (): void => {

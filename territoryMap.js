@@ -10,10 +10,10 @@ const territoryMapOf = (game, player) => {
     const [map] = game.playerWorlds.getBy('player', player);
     return map === undefined
         ? []
-        : game
-            .extension(TileOwner_1.tileOwners)
-            .filter((owner) => owner.player() === player && map.includes(owner.tile()))
-            .map((owner) => owner.tile());
+        : game.cities
+            .getByPlayer(player)
+            .flatMap((city) => { var _a; return (_a = (0, TileOwner_1.heldBy)(city)) !== null && _a !== void 0 ? _a : []; })
+            .filter((tile) => map.includes(tile));
 };
 exports.territoryMapOf = territoryMapOf;
 exports.default = exports.territoryMapOf;

@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-deal-term-maps",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Maps of the world, or of a territory, as terms of a deal in civ-clone.",
   "main": "index.js",
   "files": [
@@ -10,6 +10,11 @@
     "*.ts"
   ],
   "repository": "git@github.com:civ-clone/base-deal-term-maps.git",
+  "civ-clone": {
+    "importsOnly": [
+      "@civ-clone/core-territory"
+    ]
+  },
   "keywords": [
     "typescript",
     "civilization"
@@ -25,6 +30,7 @@
     "ts:compile": "tsc --build tsconfig.json"
   },
   "devDependencies": {
+    "@civ-clone/core-city": "^0.1.0",
     "@types/chai": "^4.3.4",
     "@types/mocha": "^10.0.1",
     "@types/node": "^18.15.0",

@@ -1,7 +1,7 @@
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
-import { tileOwners } from '@civ-clone/core-territory/TileOwner';
+import { heldBy } from '@civ-clone/core-territory/TileOwner';
 
 /**
  * What `player`'s map of their own territory shows: the tiles that their cities hold, of those they know. None in a game
@@ -12,12 +12,10 @@ export const territoryMapOf = (game: Game, player: Player): Tile[] => {
 
   return map === undefined
     ? []
-    : game
-        .extension(tileOwners)
-        .filter(
-          (owner) => owner.player() === player && map.includes(owner.tile())
-        )
-        .map((owner) => owner.tile());
+    : game.cities
+        .getByPlayer(player)
+        .flatMap((city) => heldBy(city) ?? [])
+        .filter((tile) => map.includes(tile));
 };
 
 export default territoryMapOf;

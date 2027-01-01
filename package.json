@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-deal-term-maps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Maps of the world, or of a territory, as terms of a deal in civ-clone.",
   "main": "index.js",
   "files": [

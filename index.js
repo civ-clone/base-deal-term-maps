@@ -17,5 +17,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./MapsTerm"), exports);
 __exportStar(require("./TerritoryMapTerm"), exports);
 __exportStar(require("./registerRules"), exports);
-__exportStar(require("./territory"), exports);
+__exportStar(require("./territoryMap"), exports);
 //# sourceMappingURL=index.js.map

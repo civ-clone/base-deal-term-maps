@@ -10,7 +10,7 @@ import Game from '@civ-clone/core-game/Game';
 import MapsTerm from './MapsTerm';
 import TerritoryMapTerm from './TerritoryMapTerm';
 import Tile from '@civ-clone/core-world/Tile';
-import territoryOf from './territory';
+import territoryMapOf from './territoryMap';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 
 /** Maps as terms in `game`: showing one player what another knows, or only what that other holds. */
@@ -23,7 +23,7 @@ export const register = (game: Game): void => {
     haveMaps = (...players: Player[]): boolean =>
       players.every((player) => mapOf(player) !== undefined),
     hasTerritoryMap = (from: Player, to: Player): boolean =>
-      haveMaps(from, to) && territoryOf(game, from).length > 0,
+      haveMaps(from, to) && territoryMapOf(game, from).length > 0,
     show = (player: Player, tiles: Tile[]): void => {
       const map = game.playerWorlds.getByPlayer(player);
 
@@ -74,7 +74,7 @@ export const register = (game: Game): void => {
       'base-deal-term-maps:territory/carried-out',
       termIs(TerritoryMapTerm),
       new Effect((term: Term): void =>
-        show(term.to(), territoryOf(game, term.from()))
+        show(term.to(), territoryMapOf(game, term.from()))
       )
     )
   );

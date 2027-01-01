@@ -107,8 +107,9 @@ describe('TerritoryMapTerm', (): void => {
     const theirs = named('river'),
       { a, b, game } = setUp(named('hill', 'river', 'coast'), theirs);
 
-    holding(game, a, 'hill', 'river');
-    holding(game, b, 'bay');
+    // A bay it holds and has never seen, as in a city it has just taken, isn't on its own map.
+    holding(game, a, 'hill', 'river', 'bay');
+    holding(game, b, 'coast');
 
     await carryOut(new Deal(a, b, new TerritoryMapTerm(a, b)), game.rules);
 
@@ -116,7 +117,7 @@ describe('TerritoryMapTerm', (): void => {
   });
 
   it('can’t be given by a player who holds nothing, or to one with no map', (): void => {
-    const { a, b, game } = setUp([], []),
+    const { a, b, game } = setUp(named('hill'), []),
       stranger = new Player(game.rules);
 
     holding(game, a, 'hill');
@@ -135,6 +136,13 @@ describe('TerritoryMapTerm', (): void => {
         )!.reason
       ).equal('invalid');
     });
+  });
+
+  it('isn’t there to give in a game without territory, which is left without any', (): void => {
+    const { a, b, game } = setUp(named('hill'), []);
+
+    expect(choicesOf(a, b, TerritoryMapTerm, game.rules)).eql([]);
+    expect(game.extension(tileOwners).entries()).eql([]);
   });
 
   it('is known to a saved game', (): void => {

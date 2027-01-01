@@ -8,17 +8,27 @@ import TermValid from '@civ-clone/core-deal/Rules/TermValid';
 import { choosing, termIs } from '@civ-clone/core-deal/criteria';
 import Game from '@civ-clone/core-game/Game';
 import MapsTerm from './MapsTerm';
+import TerritoryMapTerm from './TerritoryMapTerm';
+import Tile from '@civ-clone/core-world/Tile';
+import territoryMapOf from './territoryMap';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 
-/** Maps as a term in `game`: showing one player what another knows. */
+/** Maps as terms in `game`: showing one player what another knows, or only what that other holds. */
 export const register = (game: Game): void => {
-  game.classes.register(MapsTerm);
+  game.classes.register(MapsTerm, TerritoryMapTerm);
 
   // None, for a player with no map (`getByPlayer` throws).
   const mapOf = (player: Player): PlayerWorld | undefined =>
       game.playerWorlds.getBy('player', player)[0],
     haveMaps = (...players: Player[]): boolean =>
-      players.every((player) => mapOf(player) !== undefined);
+      players.every((player) => mapOf(player) !== undefined),
+    hasTerritoryMap = (from: Player, to: Player): boolean =>
+      haveMaps(from, to) && territoryMapOf(game, from).length > 0,
+    show = (player: Player, tiles: Tile[]): void => {
+      const map = game.playerWorlds.getByPlayer(player);
+
+      map.register(...tiles.filter((tile) => !map.includes(tile)));
+    };
 
   game.rules.register(
     new TermChoices(
@@ -36,17 +46,36 @@ export const register = (game: Game): void => {
     new TermCarriedOut(
       'base-deal-term-maps:carried-out',
       termIs(MapsTerm),
-      new Effect((term: Term): void => {
-        const map = game.playerWorlds.getByPlayer(term.to());
-
-        map.register(
-          ...game.playerWorlds
+      new Effect((term: Term): void =>
+        show(
+          term.to(),
+          game.playerWorlds
             .getByPlayer(term.from())
             .tiles()
             .map((playerTile) => playerTile.tile())
-            .filter((tile) => !map.includes(tile))
-        );
-      })
+        )
+      )
+    ),
+    new TermChoices(
+      'base-deal-term-maps:territory/choices',
+      choosing(TerritoryMapTerm),
+      new Effect((from: Player, to: Player): Term[] =>
+        hasTerritoryMap(from, to) ? [new TerritoryMapTerm(from, to)] : []
+      )
+    ),
+    new TermValid(
+      'base-deal-term-maps:territory/valid',
+      termIs(TerritoryMapTerm),
+      new Effect((term: Term): boolean =>
+        hasTerritoryMap(term.from(), term.to())
+      )
+    ),
+    new TermCarriedOut(
+      'base-deal-term-maps:territory/carried-out',
+      termIs(TerritoryMapTerm),
+      new Effect((term: Term): void =>
+        show(term.to(), territoryMapOf(game, term.from()))
+      )
     )
   );
 };

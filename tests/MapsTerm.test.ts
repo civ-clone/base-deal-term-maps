@@ -9,6 +9,8 @@ import { carryOut } from '@civ-clone/core-deal/carryOut';
 import { checkDeal } from '@civ-clone/core-deal/settle';
 import { choicesOf } from '@civ-clone/core-deal/terms';
 import { expect } from 'chai';
+import TerritoryMapTerm from '../TerritoryMapTerm';
+import { tileOwners } from '@civ-clone/core-territory/TileOwner';
 import register from '../registerRules';
 
 // Maps that hold names for tiles: all the term does is copy what one lacks from the other.
@@ -80,5 +82,64 @@ describe('MapsTerm', (): void => {
 
   it('is known to a saved game', (): void => {
     expect(setUp([], []).game.classes.get('MapsTerm')).equal(MapsTerm);
+  });
+});
+
+describe('TerritoryMapTerm', (): void => {
+  // `player`'s city holds the tiles of these names.
+  const holding = (game: Game, player: Player, ...tiles: string[]): void => {
+      const city = { player: () => player };
+
+      tiles.forEach((tile) =>
+        game.extension(tileOwners).claim(
+          // Anything that can be looked up by, and read as the name it is.
+          names.get(tile) as any,
+          city as any
+        )
+      );
+    },
+    names = new Map(
+      ['hill', 'river', 'coast', 'bay'].map((name) => [name, { name }])
+    ),
+    named = (...tiles: string[]): any[] => tiles.map((tile) => names.get(tile));
+
+  it('shows only the tiles its giver’s cities hold, those the other lacks', async (): Promise<void> => {
+    const theirs = named('river'),
+      { a, b, game } = setUp(named('hill', 'river', 'coast'), theirs);
+
+    holding(game, a, 'hill', 'river');
+    holding(game, b, 'bay');
+
+    await carryOut(new Deal(a, b, new TerritoryMapTerm(a, b)), game.rules);
+
+    expect(theirs).eql(named('river', 'hill'));
+  });
+
+  it('can’t be given by a player who holds nothing, or to one with no map', (): void => {
+    const { a, b, game } = setUp([], []),
+      stranger = new Player(game.rules);
+
+    holding(game, a, 'hill');
+
+    expect(choicesOf(a, b, TerritoryMapTerm, game.rules).length).equal(1);
+
+    [
+      [b, a],
+      [a, stranger],
+    ].forEach(([from, to]) => {
+      expect(choicesOf(from, to, TerritoryMapTerm, game.rules)).eql([]);
+      expect(
+        checkDeal(
+          new Deal(from, to, new TerritoryMapTerm(from, to)),
+          game.rules
+        )!.reason
+      ).equal('invalid');
+    });
+  });
+
+  it('is known to a saved game', (): void => {
+    expect(setUp([], []).game.classes.get('TerritoryMapTerm')).equal(
+      TerritoryMapTerm
+    );
   });
 });

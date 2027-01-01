@@ -1,4 +1,4 @@
 import Game from '@civ-clone/core-game/Game';
-/** Maps as a term in `game`: showing one player what another knows. */
+/** Maps as terms in `game`: showing one player what another knows, or only what that other holds. */
 export declare const register: (game: Game) => void;
 export default register;
